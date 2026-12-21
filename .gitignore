@@ -42,6 +42,11 @@
 [Bb]uild/
 [Bb]uild-*/
 cmake-build-*/
+Debug/
+x64/
+
+# Visual Studio cache
+.vs/
 
 # CMake generated files
 CMakeFiles/
