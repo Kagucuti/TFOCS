@@ -58,7 +58,8 @@ HeapNode* BinomialHeap::unionHeaps(HeapNode* a, HeapNode* b)
 
     while (next != nullptr)
     {
-        if ((curr->degree != next->degree) || (next->sibling != nullptr && next->sibling->degree == curr->degree))
+        if ((curr->degree != next->degree) || 
+            (next->sibling != nullptr && next->sibling->degree == curr->degree))
         {
             prev = curr;
             curr = next;

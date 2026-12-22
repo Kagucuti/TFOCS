@@ -28,7 +28,7 @@ namespace
              << setw(6) << "No"
              << setw(20) << "Surname"
              << setw(16) << "Primary index"
-             << setw(16) << "Actual index"
+             << setw(20) << "Position in chain"
              << "Collisions" << '\n';
     }
 
@@ -40,9 +40,9 @@ namespace
              << setw(16) << result.primaryIndex;
 
         if (result.inserted)
-            cout << setw(16) << result.actualIndex;
+            cout << setw(20) << result.actualIndex;
         else
-            cout << setw(16) << "-";
+            cout << setw(20) << "-";
 
         cout << result.collisions;
 
@@ -63,7 +63,7 @@ namespace
             cout << "Result: found\n";
             cout << "Surname: " << result.surname << '\n';
             cout << "Number: " << result.number << '\n';
-            cout << "Actual index: " << result.actualIndex << '\n';
+            cout << "Position in chain: " << result.actualIndex << '\n';
         }
         else
             cout << "Result: not found\n";
@@ -79,7 +79,7 @@ int main()
     SetConsoleOutputCP(CP_UTF8);
     #endif
 
-    constexpr size_t kTableSize = 37;
+    constexpr size_t kTableSize = 41;
 
     const vector<Student> students = {
         { "Шевченко", 1 },
@@ -113,8 +113,8 @@ int main()
 
     cout << "Lab 3, variant 22\n";
     cout << "Hash table size m = " << table.size() << '\n';
-    cout << "Hash function: Division Method, h(k) = hash(surname) % 37\n";
-    cout << "Collision resolution: Linear probing, h(k, i) = (h(k) + i) % 37\n\n";
+    cout << "Hash function: Division Method, h(k) = hash(surname) % 41\n";
+    cout << "Collision resolution: Separate chaining (linked lists)\n\n";
 
     cout << "Insertion results:\n";
     printInsertHeader();
@@ -137,11 +137,15 @@ int main()
     table.print();
     cout << '\n';
 
-    const string existingKey = students[10].surname;
-    const string missingKey = "Неіснуючий";
+    const vector<string> demoKeys = {
+        students[10].surname,
+        students[11].surname,
+        "Остапин",
+        "Неіснуючий"
+    };
 
-    printSearchResult(existingKey, table.find(existingKey));
-    printSearchResult(missingKey, table.find(missingKey));
+    for (const string& key : demoKeys)
+        printSearchResult(key, table.find(key));
 
     cout << "Enter surname to search (or empty line to exit): ";
     string query;

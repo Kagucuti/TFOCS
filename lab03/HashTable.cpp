@@ -11,14 +11,28 @@ using std::cout;
 using std::left;
 using std::size_t;
 using std::string;
-using std::uint8_t;
 using std::uint64_t;
 using std::setw;
 using std::vector;
 
 HashTable::HashTable(size_t size)
-    : table(size), tableSize(size), elementCount(0)
+    : table(size, nullptr), tableSize(size), elementCount(0)
 {
+}
+
+HashTable::~HashTable()
+{
+    for (size_t i = 0; i < tableSize; ++i)
+    {
+        Node* node = table[i];
+        while (node != nullptr)
+        {
+            Node* next = node->next;
+            delete node;
+            node = next;
+        }
+        table[i] = nullptr;
+    }
 }
 
 size_t HashTable::hash(const string& key) const
@@ -73,43 +87,33 @@ InsertResult HashTable::insert(const Student& student)
         return result;
     }
 
-    if (elementCount >= tableSize)
-    {
-        result.message = "table is full";
-        return result;
-    }
-
     const size_t primaryIndex = hash(student.surname);
     result.primaryIndex = primaryIndex;
 
-    for (size_t i = 0; i < tableSize; ++i)
+    Node** link = &table[primaryIndex];
+    size_t collisions = 0;
+
+    while (*link != nullptr)
     {
-        const size_t index = (primaryIndex + i) % tableSize;
-        Slot& slot = table[index];
-
-        if (!slot.occupied)
+        if ((*link)->student.surname == student.surname)
         {
-            slot.occupied = true;
-            slot.student = student;
-            ++elementCount;
-
-            result.inserted = true;
-            result.actualIndex = index;
-            result.collisions = i;
-            result.message = "inserted";
-            return result;
-        }
-
-        if (slot.student.surname == student.surname)
-        {
-            result.actualIndex = index;
-            result.collisions = i;
+            result.actualIndex = collisions;
+            result.collisions = collisions;
             result.message = "duplicate key";
             return result;
         }
+
+        ++collisions;
+        link = &((*link)->next);
     }
 
-    result.message = "no free slot";
+    *link = new Node{ student, nullptr };
+    ++elementCount;
+
+    result.inserted = true;
+    result.actualIndex = collisions;
+    result.collisions = collisions;
+    result.message = "inserted";
     return result;
 }
 
@@ -123,30 +127,26 @@ SearchResult HashTable::find(const string& surname) const
     const size_t primaryIndex = hash(surname);
     result.primaryIndex = primaryIndex;
 
-    for (size_t i = 0; i < tableSize; ++i)
+    size_t collisions = 0;
+    const Node* node = table[primaryIndex];
+
+    while (node != nullptr)
     {
-        const size_t index = (primaryIndex + i) % tableSize;
-        const Slot& slot = table[index];
-
-        if (!slot.occupied)
-        {
-            result.actualIndex = index;
-            result.collisions = i;
-            return result;
-        }
-
-        if (slot.student.surname == surname)
+        if (node->student.surname == surname)
         {
             result.found = true;
-            result.actualIndex = index;
-            result.collisions = i;
-            result.number = slot.student.number;
-            result.surname = slot.student.surname;
+            result.actualIndex = collisions;
+            result.collisions = collisions;
+            result.number = node->student.number;
+            result.surname = node->student.surname;
             return result;
         }
+
+        ++collisions;
+        node = node->next;
     }
 
-    result.collisions = tableSize;
+    result.collisions = collisions;
     return result;
 }
 
@@ -154,29 +154,42 @@ void HashTable::print() const
 {
     cout << left
          << setw(8) << "Index"
-         << setw(8) << "State"
+         << setw(8) << "Chain"
          << setw(8) << "No"
          << "Surname" << '\n';
 
     for (size_t i = 0; i < tableSize; ++i)
     {
-        const Slot& slot = table[i];
-        cout << left << setw(8) << i;
+        const Node* node = table[i];
+        size_t chainLength = 0;
+        for (const Node* p = node; p != nullptr; p = p->next)
+            ++chainLength;
 
-        if (!slot.occupied)
+        if (node == nullptr)
         {
-            cout << setw(8) << "empty"
+            cout << left << setw(8) << i
+                 << setw(8) << 0
                  << setw(8) << "-"
-                 << "-";
+                 << "-" << '\n';
         }
         else
         {
-            cout << setw(8) << "used"
-                 << setw(8) << slot.student.number
-                 << slot.student.surname;
-        }
+            size_t position = 0;
+            while (node != nullptr)
+            {
+                cout << left << setw(8) << i
+                     << setw(8) << chainLength
+                     << setw(8) << node->student.number
+                     << node->student.surname;
 
-        cout << '\n';
+                if (position + 1 < chainLength)
+                    cout << "  (position " << position << " in chain)";
+
+                cout << '\n';
+                ++position;
+                node = node->next;
+            }
+        }
     }
 }
 
