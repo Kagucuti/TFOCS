@@ -79,9 +79,11 @@ namespace
             uniform_int_distribution<size_t> dist(lo, hi);
             pivotIndex = dist(rng);
         }
-        else
+        else 
+        {
             pivotIndex = medianOfThreeIndex(a, lo, hi);
-
+        }
+            
         const size_t p = partition(a, lo, hi, pivotIndex);
 
         if (p > lo)
