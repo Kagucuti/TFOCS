@@ -29,6 +29,10 @@ class HashTable
 {
 public:
     explicit HashTable(std::size_t size);
+    ~HashTable();
+
+    HashTable(const HashTable&) = delete;
+    HashTable& operator=(const HashTable&) = delete;
 
     InsertResult insert(const Student& student);
     SearchResult find(const std::string& surname) const;
@@ -37,15 +41,15 @@ public:
     std::size_t count() const;
 
 private:
-    struct Slot
+    struct Node
     {
-        bool occupied = false;
         Student student;
+        Node* next = nullptr;
     };
 
     std::size_t hash(const std::string& key) const;
 
-    std::vector<Slot> table;
+    std::vector<Node*> table;
     std::size_t tableSize = 0;
     std::size_t elementCount = 0;
 };
