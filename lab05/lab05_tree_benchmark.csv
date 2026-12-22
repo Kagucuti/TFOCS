@@ -1,0 +1,4 @@
+operation,avg_time_ms,avg_visited_nodes,avg_disk_reads,avg_disk_writes,avg_height
+search,0.00100156,3,3,0,3
+insert,0.00143343,3,3,1.00523,3
+delete,0.00170834,3.02017,3.02017,1.05129,3
